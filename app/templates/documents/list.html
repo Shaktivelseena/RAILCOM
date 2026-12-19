@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Documents</h1><p class="sub">Service records, circulars, contract copies and audit papers.</p></div><a class="btn" href="{{ url_for('m.documents_upload') }}">+ Upload</a></div>
+<div class="card"><form class="toolbar" method="get"><input name="q" value="{{ q }}" placeholder="Search title or category…"><button class="btn sec">Search</button></form>
+<div class="tablewrap"><table><tr><th>Title</th><th>Category</th><th>Staff</th><th>File</th><th>Uploaded</th><th></th></tr>
+{% for d in pag.items %}<tr><td>{{ d.title }}</td><td>{{ d.category }}</td><td>{{ d.staff.name if d.staff else '—' }}</td><td>{{ d.original_name }}</td><td>{{ d.uploaded_at|dmy }} · {{ d.uploaded_by }}</td>
+<td class="actions"><a class="btn sec sm" href="{{ url_for('m.documents_download', id=d.id) }}">Download</a>
+{% if current_user.is_admin %}<form method="post" action="{{ url_for('m.documents_delete', id=d.id) }}" data-confirm="Delete this document?"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn danger sm">Delete</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No documents uploaded.</td></tr>{% endfor %}</table></div>
+<div class="pager"><span>{{ pag.total }} document{{ '' if pag.total == 1 else 's' }}</span>
+{% if pag.has_prev %}<a class="btn sec sm" href="{{ url_for('m.documents_list', page=pag.prev_num, q=q) }}">‹ Prev</a>{% endif %}
+{% if pag.has_next %}<a class="btn sec sm" href="{{ url_for('m.documents_list', page=pag.next_num, q=q) }}">Next ›</a>{% endif %}</div></div>{% endblock %}

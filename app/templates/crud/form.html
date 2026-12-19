@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if editing else 'New' }} · {{ title }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit record' if editing else 'Add new' }} <span style="color:var(--mute);font-weight:400;font-size:18px">· {{ title }}</span></h1>
+<p class="sub">Fields marked <span style="color:var(--bad)">*</span> are required.</p>
+<div class="card"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="form">
+{% for f in fields %}{% set t = f.get('type','text') %}{% set val = values.get(f.name, '') %}
+<div class="{{ 'full' if t == 'textarea' }}"><label>{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+{% if t == 'textarea' %}<textarea name="{{ f.name }}" rows="3">{{ val }}</textarea>
+{% elif t in ('select','fk') %}<select name="{{ f.name }}"><option value="">— select —</option>
+  {% for v, lab in choices_of(f) %}<option value="{{ v }}" {{ 'selected' if val|string == v|string }}>{{ lab }}</option>{% endfor %}</select>
+{% elif t == 'date' %}<input type="date" name="{{ f.name }}" value="{{ val }}">
+{% elif t == 'number' %}<input type="number" step="0.01" min="0" name="{{ f.name }}" value="{{ val }}">
+{% else %}<input type="{{ 'email' if t == 'email' else 'text' }}" name="{{ f.name }}" value="{{ val }}">{% endif %}
+</div>{% endfor %}
+</div>
+<div style="margin-top:20px"><button class="btn">Save</button> <a class="btn sec" href="{{ url_for(prefix ~ '_list') }}">Cancel</a></div>
+</form></div>{% endblock %}

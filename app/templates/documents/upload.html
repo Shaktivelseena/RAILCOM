@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Upload document{% endblock %}
+{% block content %}
+<h1>Upload document</h1><p class="sub">Allowed: PDF, Word, Excel, images, text, CSV — up to 5 MB.</p>
+<div class="card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="form">
+<div><label>Title <span class="req">*</span></label><input name="title" required></div>
+<div><label>Category</label><select name="category">{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select></div>
+<div><label>Related staff member (optional)</label><select name="staff_id"><option value="">— none —</option>{% for s in staff %}<option value="{{ s.id }}">{{ s.name }} ({{ s.emp_no }})</option>{% endfor %}</select></div>
+<div><label>File <span class="req">*</span></label><input type="file" name="file" required></div></div>
+<div style="margin-top:20px"><button class="btn">Upload</button> <a class="btn sec" href="{{ url_for('m.documents_list') }}">Cancel</a></div></form></div>{% endblock %}

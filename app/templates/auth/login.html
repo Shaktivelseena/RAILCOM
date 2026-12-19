@@ -1,0 +1,8 @@
+{% extends "auth/base_auth.html" %}{% block title %}Sign in{% endblock %}
+{% block body %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="field"><label>Username</label><input name="username" required autofocus autocomplete="username"></div>
+<div class="field"><label>Password</label><input type="password" name="password" required autocomplete="current-password"></div>
+<button class="btn">Sign in</button>
+<p class="alt">New staff member? <a href="{{ url_for('auth.register') }}">Request an account</a></p>
+</form>{% endblock %}

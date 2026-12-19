@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ title }}</h1><p class="sub">{{ subtitle }}</p></div>
+<div>{% if slug == 'revenue' %}<a class="btn sec" href="{{ url_for('m.revenue_export') }}">Export CSV</a> {% endif %}<a class="btn" href="{{ url_for(prefix ~ '_new') }}">+ Add new</a></div></div>
+<div class="card">
+<form class="toolbar" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search…">
+  {% if filter_choices %}<select name="filter" onchange="this.form.submit()"><option value="">All</option>
+    {% for c in filter_choices %}<option {{ 'selected' if c == flt }}>{{ c }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn sec">Search</button>{% if q or flt %}<a class="btn sec" href="{{ url_for(prefix ~ '_list') }}">Clear</a>{% endif %}
+</form>
+<div class="tablewrap"><table>
+<thead><tr>{% for a, l, k in columns %}<th>{{ l }}</th>{% endfor %}<th></th></tr></thead>
+<tbody>
+{% for o in pag.items %}<tr>
+  {% for a, l, k in columns %}{% set v = resolve(o, a) %}<td>
+    {%- if v is none or v == '' %}—
+    {%- elif k == 'badge' %}<span class="badge b-{{ v|lower|replace(' ','-') }}">{{ v }}</span>
+    {%- elif k == 'money' %}{{ money(v) }}
+    {%- elif k == 'date' %}{{ v|dmy }}
+    {%- else %}{{ v }}{% endif -%}</td>{% endfor %}
+  <td class="actions"><a class="btn sec sm" href="{{ url_for(prefix ~ '_edit', id=o.id) }}">Edit</a>
+  {% if can_delete != 'admin' or current_user.is_admin %}
+  <form method="post" action="{{ url_for(prefix ~ '_delete', id=o.id) }}" data-confirm="Delete this record permanently?"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn danger sm">Delete</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="{{ columns|length + 1 }}" class="empty">No records found.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="pager"><span>{{ pag.total }} record{{ '' if pag.total == 1 else 's' }}</span>
+  {% if pag.has_prev %}<a class="btn sec sm" href="{{ url_for(prefix ~ '_list', page=pag.prev_num, q=q, filter=flt) }}">‹ Prev</a>{% endif %}
+  <span>Page {{ pag.page }} of {{ pag.pages or 1 }}</span>
+  {% if pag.has_next %}<a class="btn sec sm" href="{{ url_for(prefix ~ '_list', page=pag.next_num, q=q, filter=flt) }}">Next ›</a>{% endif %}</div>
+</div>{% endblock %}

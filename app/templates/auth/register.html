@@ -1,0 +1,11 @@
+{% extends "auth/base_auth.html" %}{% block title %}Register{% endblock %}
+{% block body %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="field"><label>Full name</label><input name="full_name" value="{{ values.get('full_name','') }}" required></div>
+<div class="field"><label>Username</label><input name="username" value="{{ values.get('username','') }}" required><div class="help">3-30 characters: letters, digits, _ or .</div></div>
+<div class="field"><label>Email</label><input type="email" name="email" value="{{ values.get('email','') }}" required></div>
+<div class="field"><label>Password</label><input type="password" name="password" required><div class="help">At least 8 characters with letters and digits.</div></div>
+<div class="field"><label>Confirm password</label><input type="password" name="confirm" required></div>
+<button class="btn">Register</button>
+<p class="alt">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</form>{% endblock %}

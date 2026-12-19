@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}User Accounts{% endblock %}
+{% block content %}
+<h1>User Accounts</h1><p class="sub">Approve new registrations and manage roles.</p>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td>
+<td><span class="badge {{ 'b-admin' if u.is_admin }}">{{ u.role }}</span></td>
+<td><span class="badge b-{{ 'active' if u.active else 'open' }}">{{ 'Active' if u.active else 'Pending / Inactive' }}</span></td>
+<td class="actions">{% if u.id != current_user.id %}
+{% macro act(uid, a, label, cls='sec', confirm='') %}<form method="post" action="{{ url_for('admin.user_action', id=uid, action=a) }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn {{ cls }} sm">{{ label }}</button></form>{% endmacro %}
+{% if not u.active %}{{ act(u.id, 'approve','Approve','') }}{% else %}{{ act(u.id, 'deactivate','Deactivate') }}{% endif %}
+{% if u.is_admin %}{{ act(u.id, 'make_staff','Make staff') }}{% else %}{{ act(u.id, 'make_admin','Make admin') }}{% endif %}
+{{ act(u.id, 'delete','Delete','danger','Delete this account?') }}{% else %}<em style="color:var(--mute)">You</em>{% endif %}</td></tr>{% endfor %}
+</table></div></div>{% endblock %}
